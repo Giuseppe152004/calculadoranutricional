@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora Nutricional — Completa</title>
+  <style>
+    :root{
+      --bg: #0f172a0f;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin: 0;
+      padding: 24px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      color: #0f172a;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    header .title{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:20px;box-shadow:0 6px 20px rgba(37,99,235,0.15);
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+
+    main{display:grid;grid-template-columns: 1fr 420px; gap:18px; align-items:start;}
+    @media (max-width:980px){ main{grid-template-columns:1fr} }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:0 8px 30px rgba(15,23,42,0.06);
+      border:1px solid rgba(15,23,42,0.03);
+    }
+
+    label{display:block;margin-top:12px;font-weight:700;color:#0f172a;font-size:0.9rem}
+    input, select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8;background:#fbfdff}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .muted{color:var(--muted);font-size:0.9rem;margin-top:8px}
+    .small{font-size:0.85rem;color:#475569;margin-top:6px}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 6px 18px rgba(37,99,235,0.12)
+    }
+    .btn.secondary{background:#f1f5f9;color:#0f172a;border:1px solid #e6eef8;box-shadow:none}
+    .btn.ghost{background:transparent;border:1px dashed #e6eef8;color:#0f172a}
+    .btn:active{transform:translateY(1px)}
+
+    .result{white-space:pre-wrap;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;background:linear-gradient(180deg,#ffffff,#fbfdff);padding:12px;border-radius:10px;border:1px solid #eef2ff; margin-top:12px; font-size:0.95rem; color:#0f172a}
+    .list-patients{max-height:320px;overflow:auto;margin-top:8px;border-radius:8px;padding:8px;border:1px solid #f1f5f9;background:#fbfdff}
+
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:var(--accent);font-weight:700;margin-right:6px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:0.85rem;text-align:center}
+    .help{font-size:0.85rem;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <div class="logo">N</div>
+    <div>
+      <h1>Calculadora Nutricional — Completa</h1>
+      <p class="lead">Harris-Benedict, RET, Ireton-Jones, proteínas, líquidos, electrolitos, amputados, antropometría, nitrogen balance, guardado y exportación.</p>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="pill">Versión: Ruta 2</div>
+    <div class="muted" style="margin-top:6px">Guarda localmente y exporta fichas CSV legibles</div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: FORM -->
+  <section class="card" aria-label="Formulario">
+    <h3>Datos clínicos y antropométricos</h3>
+
+    <label>Nombre / identificación</label>
+    <input id="nombre" placeholder="Ej: Juan Pérez - Cama 12" />
+
+    <div class="two">
+      <div>
+        <label>Sexo</label>
+        <select id="sexo"><option value="M">Hombre</option><option value="F">Mujer</option></select>
+      </div>
+      <div>
+        <label>Edad (años)</label>
+        <input id="edad" type="number" value="50" />
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label>Peso actual (kg)</label>
+        <input id="peso" type="number" step="0.1" value="70" />
+      </div>
+      <div>
+        <label>Talla (cm)</label>
+        <input id="talla" type="number" step="0.1" placeholder="Opcional" />
+      </div>
+    </div>
+
+    <label>Medidas alternativas para estimar talla (si no hay medida directa)</label>
+    <div class="three">
+      <div>
+        <label>Altura rodilla (knee cm)</label>
+        <input id="knee" type="number" step="0.1" placeholder="p.ej. 49.0" />
+      </div>
+      <div>
+        <label>Longitud ulna (cm)</label>
+        <input id="ulna" type="number" step="0.1" placeholder="p.ej. 27.0" />
+      </div>
+      <div>
+        <label>Arm span (cm)</label>
+        <input id="armspan" type="number" step="0.1" placeholder="p.ej. 170" />
+      </div>
+    </div>
+    <div class="small">Se calculará una talla estimada si no ingresas la talla real (Chumlea, Ulna, Arm span).</div>
+
+    <h3 style="margin-top:12px">Condición clínica / factores</h3>
+    <div class="two">
+      <div>
+        <label>Actividad (FA)</label>
+        <select id="fa">
+          <option value="1.20">Reposo en cama (1.20)</option>
+          <option value="1.25">Ambulatorio ligero (1.25)</option>
+          <option value="1.30">Ambulatorio fuerte (1.30)</option>
+        </select>
+      </div>
+      <div>
+        <label>Factor estrés (FE)</label>
+        <select id="fe">
+          <option value="1.0">Sin estrés (1.0)</option>
+          <option value="1.05">Post-op electiva (1.05)</option>
+          <option value="1.1">Infección leve (1.1)</option>
+          <option value="1.2">Sepsis / cirugía mayor (1.2)</option>
+          <option value="1.35">Sepsis severa (1.35)</option>
+          <option value="1.5">Trauma / SIRS (1.5)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label>Factor temperatura (FT)</label>
+        <select id="ft">
+          <option value="1.0">37°C (1.0)</option>
+          <option value="1.05">38°C (1.05)</option>
+          <option value="1.10">39°C (1.10)</option>
+          <option value="1.15">40°C (1.15)</option>
+        </select>
+      </div>
+      <div>
+        <label>Temperatura medida (°C) — para ajuste líquidos</label>
+        <input id="temp" type="number" step="0.1" placeholder="Ej: 38.5" />
+      </div>
+    </div>
+
+    <h3 style="margin-top:12px">Ireton-Jones (críticos)</h3>
+    <div class="two">
+      <div>
+        <label>Ventilado</label>
+        <select id="ventilado"><option value="no">No (espontáneo)</option><option value="si">Sí (ventilador)</option></select>
+      </div>
+      <div>
+        <label>Sexo (Ireton G) (hombre=1,mujer=0)</label>
+        <input id="iretonG" type="number" step="1" placeholder="Auto: se sugiere según Sexo" />
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <label><input id="trauma" type="checkbox" /> Trauma</label>
+      <label style="margin-left:12px"><input id="burns" type="checkbox" /> Quemaduras</label>
+      <label style="margin-left:12px"><input id="obesidad_manual" type="checkbox" /> Forzar obesidad (O)</label>
+      <div class="small">Ireton-Jones ventilado / espontáneo implementado (versiones publicadas).</div>
+    </div>
+
+    <h3 style="margin-top:12px">Proteínas / Nitrogen balance</h3>
+    <label>Proteína recomendada (g/kg)</label>
+    <select id="proteina_choice">
+      <option value="0.8">Profilaxis 0.8 g/kg</option>
+      <option value="1.0">Reposo leve 1.0 g/kg</option>
+      <option value="1.2">Estrés leve 1.2 g/kg</option>
+      <option value="1.3">Crítico (ESPEN) 1.3 g/kg</option>
+      <option value="1.5">Sepsis / trauma 1.5 g/kg</option>
+      <option value="2.0">Máximo 1.8–2.0 g/kg</option>
+    </select>
+
+    <div class="two">
+      <div>
+        <label>UUN (g/día) — 24 h (opcional)</label>
+        <input id="uun" type="number" step="0.1" placeholder="Ej: 12" />
+      </div>
+      <div>
+        <label>Proteína ingerida/día (g) — opcional</label>
+        <input id="protein_intake" type="number" step="0.1" placeholder="Opcional" />
+      </div>
+    </div>
+
+    <h3 style="margin-top:12px">Amputaciones / peso corregido</h3>
+    <label>Agregar segmento (preset) o % manual</label>
+    <div class="two">
+      <select id="segment_select">
+        <option value="">-- elegir segmento (agregar) --</option>
+        <option value='{"name":"Mano","pct":0.65}'>Mano - 0.65%</option>
+        <option value='{"name":"Antebrazo","pct":1.87}'>Antebrazo - 1.87%</option>
+        <option value='{"name":"Brazo entero","pct":5.7}'>Brazo total - 5.7%</option>
+        <option value='{"name":"Pie","pct":1.5}'>Pie - 1.5%</option>
+        <option value='{"name":"Pierna inferior (incl pie)","pct":6.5}'>Pierna inferior - 6.5%</option>
+        <option value='{"name":"Pierna completa","pct":18.5}'>Pierna completa - 18.5%</option>
+        <option value='{"name":"Tronco (estimado)","pct":50}'>Tronco aproximado - 50%</option>
+      </select>
+      <div style="display:flex;gap:8px">
+        <input id="manual_pct" placeholder="% pérdida manual" type="number" step="0.1" />
+        <button id="add_manual" class="btn secondary">Agregar %</button>
+      </div>
+    </div>
+    <div id="amput_list" class="list-patients" style="margin-top:8px">Sin segmentos agregados.</div>
+
+    <h3 style="margin-top:12px">Electrolitos</h3>
+    <div class="two">
+      <div>
+        <label>Sodio sérico actual (mEq/L)</label>
+        <input id="na_actual" type="number" step="0.1" />
+      </div>
+      <div>
+        <label>Sodio objetivo (mEq/L)</label>
+        <input id="na_obj" type="number" step="0.1" />
+      </div>
+    </div>
+    <div class="two" style="margin-top:6px">
+      <div>
+        <label>Potasio actual (mEq/L)</label>
+        <input id="k_actual" type="number" step="0.1" />
+      </div>
+      <div>
+        <label>Potasio objetivo (mEq/L)</label>
+        <input id="k_obj" type="number" step="0.1" />
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="calcular" class="btn">Calcular</button>
+      <button id="guardar" class="btn secondary">Guardar paciente</button>
+      <button id="export_all" class="btn secondary">Exportar CSV (todos)</button>
+    </div>
+
+    <div class="help">Sugerencia: completa al menos peso y edad y presiona <strong>Calcular</strong>. Luego guarda o exporta.</div>
+  </section>
+
+  <!-- RIGHT: RESULTS + PATIENT LIST -->
+  <aside class="card">
+    <h3>Resultados</h3>
+    <div id="salida" class="result">Presiona "Calcular" para obtener resultados aquí.</div>
+
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button id="export_current" class="btn secondary">Exportar CSV (actual)</button>
+      <button id="clear_all" class="btn secondary">Borrar todos</button>
+    </div>
+
+    <h4 style="margin-top:14px">Pacientes guardados</h4>
+    <div id="patient_list" class="list-patients">No hay pacientes guardados.</div>
+  </aside>
+</main>
+
+<footer>
+  <div class="muted">Formulas: Chumlea (knee height), Ulna → altura, Harris-Benedict, Ireton-Jones, TBW/Na deficit, nitrogen balance clásico, ESPEN proteina crítica. Ajusta presets a tu protocolo local si lo deseas.</div>
+</footer>
+
+<script>
+  // ---------- UTILIDADES ----------
+  function round(v,d=2){ return isFinite(v)? Math.round(v*Math.pow(10,d))/Math.pow(10,d) : ''; }
+  function nowISO(){ return (new Date()).toISOString(); }
+
+  // amputations store
+  let amputations = [];
+  function renderAmputations(){
+    const el = document.getElementById('amput_list');
+    if(amputations.length===0){ el.innerHTML = '<div class="muted">Sin segmentos agregados.</div>'; return; }
+    const html = amputations.map((a,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6">
+      <div><strong>${a.name}</strong> — ${a.pct}%</div>
+      <div><button data-i="${i}" class="remove_seg btn secondary">Eliminar</button></div>
+    </div>`).join('');
+    el.innerHTML = html;
+    el.querySelectorAll('.remove_seg').forEach(btn=>btn.addEventListener('click', e=>{
+      const i = parseInt(e.target.dataset.i);
+      amputations.splice(i,1);
+      renderAmputations();
+    }));
+  }
+
+  document.getElementById('segment_select').addEventListener('change', (e)=>{
+    const v = e.target.value;
+    if(!v) return;
+    try {
+      const obj = JSON.parse(v);
+      amputations.push(obj);
+      renderAmputations();
+    } catch(err){ console.error(err); }
+    e.target.value = '';
+  });
+
+  document.getElementById('add_manual').addEventListener('click', (e)=>{
+    e.preventDefault();
+    const v = parseFloat(document.getElementById('manual_pct').value);
+    if(!v || v<=0){ alert('Ingrese un % válido mayor a 0'); return; }
+    amputations.push({name:`Manual ${v}%`, pct: round(v,2)});
+    renderAmputations();
+    document.getElementById('manual_pct').value = '';
+  });
+
+  // ---------- ANTHROPOMETRICS ----------
+  function chumleaHeight(knee_cm, age, sexo){
+    if(!knee_cm) return null;
+    if(sexo==='M') return 60.65 + 2.04 * knee_cm;
+    else return 84.88 + 1.83 * knee_cm - 0.24 * (age||0);
+  }
+  function ulnaToHeight(ulna_cm, sexo){
+    if(!ulna_cm) return null;
+    if(sexo==='M') return 85.61 + 3.16 * ulna_cm;
+    else return 85.80 + 2.97 * ulna_cm;
+  }
+  function armspanToHeight(armspan_cm){ return armspan_cm || null; }
+
+  // ---------- TBW + ELECTROLITOS ----------
+  function tbwFraction(sexo, edad){
+    if(edad >= 65) return sexo==='M' ? 0.5 : 0.45;
+    return sexo==='M' ? 0.6 : 0.5;
+  }
+  function naDeficit(weight, sexo, edad, na_actual, na_obj){
+    const frac = tbwFraction(sexo, edad);
+    const tbw = frac * (Number(weight)||0);
+    return tbw * (Number(na_obj) - Number(na_actual));
+  }
+  function kDeficit(weight, k_actual, k_obj){
+    return 0.4 * Number(weight) * (Number(k_obj) - Number(k_actual));
+  }
+
+  // ---------- NITROGEN BALANCE ----------
+  function nitrogenBalance(protein_g, uun_g){
+    return (Number(protein_g)||0)/6.25 - ((Number(uun_g)||0) + 4);
+  }
+
+  // ---------- Ireton-Jones ----------
+  function iretonJones(ventilado, edad, peso, sexoG, trauma, burns, obesidadFlag){
+    if(ventilado){
+      return 1784 - 11*edad + 5*peso + 244*sexoG + 239*(trauma?1:0) + 804*(burns?1:0);
+    } else {
+      const O = obesidadFlag?1:0;
+      return 629 - 11*edad + 25*peso - 609*O;
+    }
+  }
+
+  // ---------- Harris-Benedict ----------
+  function harrisBenedict(sexo, peso, talla_cm, edad){
+    if(sexo==='M') return 66.5 + 13.7 * peso + 5.0 * talla_cm - 6.8 * edad;
+    return 655 + 9.7 * peso + 1.8 * talla_cm - 4.7 * edad;
+  }
+
+  // ---------- LÍQUIDOS ----------
+  function feverAdjustmentByChoice(temp, choice, base){
+    if(!temp || isNaN(temp)) return 0;
+    const t = Number(temp);
+    if(choice === 'fixed150'){
+      const delta = Math.max(0, t - 37);
+      return 150 * delta;
+    } else if(choice === 'fixed200'){
+      const delta = Math.max(0, t - 37);
+      return 200 * delta;
+    } else if(choice === 'percent10'){
+      const delta = Math.max(0, t - 38);
+      return base * (0.10 * delta);
+    }
+    return 0;
+  }
+
+  // ---------- AMPUTADOS ----------
+  function pesoCorregido(peso, total_pct){
+    if(!total_pct || total_pct<=0) return peso;
+    return peso / (1 - (total_pct/100));
+  }
+
+  // ---------- STORAGE ----------
+  function loadPatients(){ try{ return JSON.parse(localStorage.getItem('nutri_patients')||'[]'); }catch(e){ return []; } }
+  function savePatients(list){ localStorage.setItem('nutri_patients', JSON.stringify(list)); }
+  function renderPatients(){
+    const list = loadPatients();
+    const container = document.getElementById('patient_list');
+    if(list.length===0){ container.innerHTML = '<div class="muted">No hay pacientes guardados.</div>'; return; }
+    const rows = list.map((p,idx)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6">
+      <div>
+        <div><strong>${p.nombre||'(sin nombre)'}</strong> <span style="color:var(--muted);font-size:0.9rem">· ${p.peso_original || ''} kg</span></div>
+        <div class="muted">${p.fecha}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button data-i="${idx}" class="load_p btn secondary">Cargar</button>
+        <button data-i="${idx}" class="del_p btn secondary">Borrar</button>
+      </div>
+    </div>`).join('');
+    container.innerHTML = rows;
+    container.querySelectorAll('.del_p').forEach(btn=>btn.addEventListener('click', e=>{
+      const i = parseInt(e.target.dataset.i);
+      const arr = loadPatients();
+      arr.splice(i,1);
+      savePatients(arr);
+      renderPatients();
+    }));
+    container.querySelectorAll('.load_p').forEach(btn=>btn.addEventListener('click', e=>{
+      const i = parseInt(e.target.dataset.i);
+      const arr = loadPatients();
+      populateForm(arr[i]);
+    }));
+  }
+
+  function populateForm(p){
+    if(!p) return;
+    document.getElementById('nombre').value = p.nombre || '';
+    document.getElementById('sexo').value = p.sexo || 'M';
+    document.getElementById('edad').value = p.edad || '';
+    document.getElementById('peso').value = p.peso_original || '';
+    document.getElementById('talla').value = p.talla || '';
+    document.getElementById('temp').value = p.temp || '';
+    alert('Paciente cargado. Revisa campos y presiona Calcular.');
+  }
+
+  // ---------- CÁLCULO PRINCIPAL ----------
+  document.getElementById('calcular').addEventListener('click', ()=>{
+    const nombre = document.getElementById('nombre').value || '';
+    const sexo = document.getElementById('sexo').value;
+    const edad = Number(document.getElementById('edad').value) || 0;
+    let peso = Number(document.getElementById('peso').value) || 0;
+    let talla = Number(document.getElementById('talla').value) || 0;
+    const knee = Number(document.getElementById('knee').value) || 0;
+    const ulna = Number(document.getElementById('ulna').value) || 0;
+    const armspan = Number(document.getElementById('armspan').value) || 0;
+
+    // elegir talla estimada si no hay talla
+    let tallas = [];
+    if(talla) tallas.push({method:'medida', val:talla});
+    if(knee) tallas.push({method:'Chumlea(knee)', val: round(chumleaHeight(knee, edad, sexo),2)});
+    if(ulna) tallas.push({method:'Ulna', val: round(ulnaToHeight(ulna, sexo),2)});
+    if(armspan) tallas.push({method:'Armspan', val: round(armspanToHeight(armspan),2)});
+
+    if(!talla && tallas.length>0){
+      talla = tallas[0].val;
+    }
+
+    const fa = Number(document.getElementById('fa').value) || 1.2;
+    const fe = Number(document.getElementById('fe').value) || 1.0;
+    const ft = Number(document.getElementById('ft').value) || 1.0;
+    const temp = Number(document.getElementById('temp').value) || null;
+
+    const ventilado = document.getElementById('ventilado').value === 'si';
+    const trauma = document.getElementById('trauma').checked;
+    const burns = document.getElementById('burns').checked;
+    const obesidad_manual = document.getElementById('obesidad_manual').checked;
+    const iretonG_field = document.getElementById('iretonG').value;
+    const proteina_choice = Number(document.getElementById('proteina_choice').value);
+    const uun = Number(document.getElementById('uun').value) || null;
+    const protein_intake = Number(document.getElementById('protein_intake').value) || null;
+    const na_actual = document.getElementById('na_actual').value ? Number(document.getElementById('na_actual').value) : null;
+    const na_obj = document.getElementById('na_obj').value ? Number(document.getElementById('na_obj').value) : null;
+    const k_actual = document.getElementById('k_actual').value ? Number(document.getElementById('k_actual').value) : null;
+    const k_obj = document.getElementById('k_obj').value ? Number(document.getElementById('k_obj').value) : null;
+
+    const total_pct = amputations.reduce((s,a)=>s + Number(a.pct||0), 0);
+    const talla_m = talla ? (Number(talla)/100) : null;
+    const imc = (talla_m && peso>0) ? (peso / (talla_m*talla_m)) : null;
+    const imc_clas = imc ? (imc < 16 ? 'Delgadez severa (<16)' : imc <17 ? 'Delgadez moderada (16-16.99)' : imc <18.5 ? 'Delgadez leve' : imc <25 ? 'Normal' : imc <30 ? 'Sobrepeso' : imc <35 ? 'Obesidad I' : imc <40 ? 'Obesidad II' : 'Obesidad III') : '';
+
+    const peso_corr = round(pesoCorregido(peso, total_pct),2);
+    const peso_para = total_pct>0 ? peso_corr : peso;
+
+    // REB, RET
+    const reb = harrisBenedict(sexo, peso_para, talla || 0, edad);
+    const ret = reb * fe * fa * ft;
+
+    const kcal_30 = 30 * peso_para;
+    const kcal_45 = 45 * peso_para;
+    const proteina_g = round(proteina_choice * peso_para,1);
+    const protein_used_for_nb = protein_intake || proteina_g;
+    const nb = nitrogenBalance(protein_used_for_nb, uun);
+
+    const mlkg_default = (edad>=55) ? 30 : 35;
+    const liquidos_ml_bykg = mlkg_default * peso_para;
+    const liquidos_ml_bykcal = ret * 1;
+    const fever_adj_150 = feverAdjustmentByChoice(temp, 'fixed150', Math.max(liquidos_ml_bykg, liquidos_ml_bykcal));
+    const fever_adj_200 = feverAdjustmentByChoice(temp, 'fixed200', Math.max(liquidos_ml_bykg, liquidos_ml_bykcal));
+    const fever_adj_pct10 = feverAdjustmentByChoice(temp, 'percent10', Math.max(liquidos_ml_bykg, liquidos_ml_bykcal));
+
+    const na_deficit = (na_actual !== null && na_obj !== null) ? round(naDeficit(peso_para, sexo, edad, na_actual, na_obj),2) : null;
+    const k_deficit = (k_actual !== null && k_obj !== null) ? round(kDeficit(peso_para, k_actual, k_obj),2) : null;
+
+    const imc_for_obesity_flag = imc && imc > 27;
+    const iretonG = iretonG_field ? Number(iretonG_field) : (sexo==='M'?1:0);
+    const ireton_val = round(iretonJones(ventilado, edad, peso_para, iretonG, trauma, burns, (obesidad_manual || imc_for_obesity_flag)),2);
+
+    // salida textual
+    const lines = [];
+    lines.push(`Fecha: ${nowISO()}`);
+    lines.push(`Paciente: ${nombre || '(sin nombre)'}`);
+    lines.push(`Sexo: ${sexo} · Edad: ${edad} años`);
+    lines.push(`Peso actual: ${peso} kg · Peso usado (corr): ${peso_para} kg`);
+    if(total_pct>0) lines.push(`→ Amputaciones totales: ${total_pct}% · Peso corregido: ${peso_corr} kg`);
+    if(talla) lines.push(`Talla usada: ${round(talla,2)} cm (${tallas.length>0 ? tallas.map(t=>t.method+':'+t.val).join(', ') : '—'})`);
+    if(imc) lines.push(`IMC: ${round(imc,2)} → ${imc_clas}`);
+    lines.push('');
+    lines.push(`--- Energía ---`);
+    lines.push(`REB (Harris-Benedict): ${round(reb,2)} kcal/día`);
+    lines.push(`RET (REB × FE × FA × FT): ${round(ret,2)} kcal/día (FE=${fe}, FA=${fa}, FT=${ft})`);
+    lines.push(`Estimaciones rápidas: ${round(kcal_30,0)} kcal/día (30 kcal/kg) · ${round(kcal_45,0)} kcal/día (45 kcal/kg)`);
+    lines.push('');
+    lines.push(`--- Proteínas ---`);
+    lines.push(`Selección: ${proteina_choice} g/kg → ${proteina_g} g/día (estimado)`);
+    lines.push(`Nitrogen balance (NB): usando proteína ${protein_used_for_nb} g/día y UUN=${uun || 'N/A'} g/día → NB = ${round(nb,2)} g/día`);
+    lines.push('');
+    lines.push(`--- Líquidos ---`);
+    lines.push(`ml/kg (base ${mlkg_default} ml/kg): ${round(liquidos_ml_bykg,0)} ml/día`);
+    lines.push(`1 ml/kcal (RET): ${round(liquidos_ml_bykcal,0)} ml/día`);
+    lines.push(`Ajuste por fiebre: +150 ml/°C → +${fever_adj_150} ml; +200 ml/°C → +${fever_adj_200} ml; +10%/°C → +${round(fever_adj_pct10,0)} ml.`);
+    lines.push('');
+    lines.push(`--- Electrolitos ---`);
+    if(na_deficit !== null) lines.push(`Déficit Na estimado: ${na_deficit} mEq (TBW usado por sexo/edad).`);
+    else lines.push(`Déficit Na: no ingresado`);
+    if(k_deficit !== null) lines.push(`Déficit K estimado: ${k_deficit} mEq.`);
+    else lines.push(`Déficit K: no ingresado`);
+    lines.push('');
+    lines.push(`--- Ireton-Jones ---`);
+    lines.push(`Ireton-Jones (${ventilado? 'ventilado' : 'espontáneo'}): ${ireton_val} kcal/día (trauma=${trauma?1:0} burns=${burns?1:0} obesidad=${(obesidad_manual||imc_for_obesity_flag)?1:0})`);
+    lines.push('');
+    lines.push(`Notas: estimaciones basadas en fórmulas publicadas. Revisar con medidas objetivas cuando sea posible.`);
+    document.getElementById('salida').textContent = lines.join('\n');
+
+    // state for export/save
+    const state = {
+      fecha: nowISO(), nombre, sexo, edad, peso_original: peso, peso_para, talla: talla || '',
+      imc: imc? round(imc,2):'', total_amput_pct: total_pct, amputations,
+      reb: round(reb,2), ret: round(ret,2), kcal_30: round(kcal_30,0), kcal_45: round(kcal_45,0),
+      proteina_choice, proteina_g, protein_intake, nb: round(nb,2),
+      liquidos_ml_bykg: round(liquidos_ml_bykg,0), liquidos_ml_bykcal: round(liquidos_ml_bykcal,0),
+      fever_adj_150: round(fever_adj_150,0), fever_adj_200: round(fever_adj_200,0), fever_adj_pct10: round(fever_adj_pct10,0),
+      na_deficit, k_deficit, uun, ireton_val
+    };
+    document.getElementById('salida').dataset.current = JSON.stringify(state);
+  });
+
+  // ---------- GUARDAR PACIENTE ----------
+  document.getElementById('guardar').addEventListener('click', ()=>{
+    const cur = document.getElementById('salida').dataset.current;
+    if(!cur){ alert('Primero calcule para luego guardar.'); return; }
+    const obj = JSON.parse(cur);
+    const list = loadPatients();
+    obj.nombre = document.getElementById('nombre').value || obj.nombre || '(sin nombre)';
+    obj.fecha = nowISO();
+    // attach original weight, talla etc (for preview)
+    obj.peso_original = Number(document.getElementById('peso').value) || obj.peso_original;
+    obj.talla = Number(document.getElementById('talla').value) || obj.talla || '';
+    list.push(obj);
+    savePatients(list);
+    renderPatients();
+    alert('Paciente guardado localmente.');
+  });
+
+  // ---------- EXPORT: CSV mejorado (vertical y bonito) ----------
+  // helper: descarga CSV con BOM (para Excel)
+  function downloadCSVFile(filename, csvText){
+    const BOM = '\uFEFF';
+    const blob = new Blob([BOM + csvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // Exportar SOLO el paciente actual → formato "Ficha" vertical (Campo,Valor)
+  document.getElementById('export_current').addEventListener('click', ()=>{
+    const cur = document.getElementById('salida').dataset.current;
+    if(!cur){ alert('Primero calcule para generar datos.'); return; }
+    const obj = JSON.parse(cur);
+
+    const labelMap = {
+      fecha: 'Fecha',
+      nombre: 'Nombre',
+      sexo: 'Sexo',
+      edad: 'Edad (años)',
+      peso_original: 'Peso original (kg)',
+      peso_para: 'Peso usado (kg)',
+      talla: 'Talla usada (cm)',
+      imc: 'IMC',
+      total_amput_pct: 'Amputaciones totales (%)',
+      reb: 'REB (kcal/día)',
+      ret: 'RET (kcal/día)',
+      kcal_30: 'Estimación 30 kcal/kg (kcal/día)',
+      kcal_45: 'Estimación 45 kcal/kg (kcal/día)',
+      proteina_choice: 'Proteína elegida (g/kg)',
+      proteina_g: 'Proteínas estimadas (g/día)',
+      protein_intake: 'Proteína ingerida (g/día)',
+      nb: 'Nitrogen balance (g/día)',
+      liquidos_ml_bykg: 'Líquidos ml/kg (ml/día)',
+      liquidos_ml_bykcal: 'Líquidos 1 ml/kcal (ml/día)',
+      fever_adj_150: 'Ajuste fiebre +150 ml/°C (ml)',
+      fever_adj_200: 'Ajuste fiebre +200 ml/°C (ml)',
+      fever_adj_pct10: 'Ajuste fiebre +10%/°C (ml)',
+      na_deficit: 'Déficit sodio estimado (mEq)',
+      k_deficit: 'Déficit potasio estimado (mEq)',
+      uun: 'UUN (g/día)',
+      ireton_val: 'Ireton-Jones (kcal/día)'
+    };
+
+    const rows = [];
+    rows.push(['Campo','Valor'].join(','));
+    Object.keys(labelMap).forEach(key => {
+      const label = labelMap[key];
+      const val = (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') ? String(obj[key]) : '';
+      rows.push(`"${label.replace(/"/g,'""')}","${val.replace(/"/g,'""')}"`);
+    });
+
+    if(obj.amputations && Array.isArray(obj.amputations) && obj.amputations.length>0){
+      rows.push('');
+      rows.push(`"Segmento","% del cuerpo"`);
+      obj.amputations.forEach(seg => {
+        rows.push(`"${(seg.name||'').replace(/"/g,'""')}","${String(seg.pct||'').replace(/"/g,'""')}"`);
+      });
+    }
+
+    const csv = rows.join('\r\n');
+    const filename = `ficha_paciente_${ (obj.nombre||'sin_nombre').replace(/\s+/g,'_').slice(0,30) }_${ (new Date()).toISOString().slice(0,19).replace(/[:T]/g,'_') }.csv`;
+    downloadCSVFile(filename, csv);
+  });
+
+  // Exportar TODOS los pacientes → formato "bonito" y separado
+  document.getElementById('export_all').addEventListener('click', ()=>{
+    const list = loadPatients();
+    if(!list || list.length===0){ alert('No hay pacientes guardados.'); return; }
+
+    const orderedLabels = [
+      {key:'fecha', label:'Fecha'},
+      {key:'nombre', label:'Nombre'},
+      {key:'sexo', label:'Sexo'},
+      {key:'edad', label:'Edad (años)'},
+      {key:'peso_original', label:'Peso original (kg)'},
+      {key:'peso_para', label:'Peso usado (kg)'},
+      {key:'talla', label:'Talla usada (cm)'},
+      {key:'imc', label:'IMC'},
+      {key:'total_amput_pct', label:'Amputaciones totales (%)'},
+      {key:'reb', label:'REB (kcal/día)'},
+      {key:'ret', label:'RET (kcal/día)'},
+      {key:'kcal_30', label:'Estimación 30 kcal/kg (kcal/día)'},
+      {key:'kcal_45', label:'Estimación 45 kcal/kg (kcal/día)'},
+      {key:'proteina_choice', label:'Proteína elegida (g/kg)'},
+      {key:'proteina_g', label:'Proteínas estimadas (g/día)'},
+      {key:'protein_intake', label:'Proteína ingerida (g/día)'},
+      {key:'nb', label:'Nitrogen balance (g/día)'},
+      {key:'liquidos_ml_bykg', label:'Líquidos ml/kg (ml/día)'},
+      {key:'liquidos_ml_bykcal', label:'Líquidos 1 ml/kcal (ml/día)'},
+      {key:'fever_adj_150', label:'Ajuste fiebre +150 ml/°C (ml)'},
+      {key:'fever_adj_200', label:'Ajuste fiebre +200 ml/°C (ml)'},
+      {key:'fever_adj_pct10', label:'Ajuste fiebre +10%/°C (ml)'},
+      {key:'na_deficit', label:'Déficit sodio (mEq)'},
+      {key:'k_deficit', label:'Déficit potasio (mEq)'},
+      {key:'uun', label:'UUN (g/día)'},
+      {key:'ireton_val', label:'Ireton-Jones (kcal/día)'}
+    ];
+
+    const lines = [];
+    list.forEach((p, idx) => {
+      lines.push(`"Paciente ${idx+1}","${String(p.nombre||'sin nombre').replace(/"/g,'""')}"`);
+      const headers = orderedLabels.map(l => `"${l.label.replace(/"/g,'""')}"`);
+      lines.push(headers.join(','));
+      const values = orderedLabels.map(l => {
+        const v = p[l.key] !== undefined && p[l.key] !== null ? String(p[l.key]) : '';
+        return `"${v.replace(/"/g,'""')}"`;
+      });
+      lines.push(values.join(','));
+
+      if(p.amputations && Array.isArray(p.amputations) && p.amputations.length>0){
+        lines.push(`"Segmento","% del cuerpo"`);
+        p.amputations.forEach(seg => {
+          lines.push(`"${(seg.name||'').replace(/"/g,'""')}","${String(seg.pct||'').replace(/"/g,'""')}"`);
+        });
+      }
+
+      lines.push('');
+      lines.push('');
+    });
+
+    lines.unshift(`"Export generado","${(new Date()).toLocaleString()}"`);
+    const csv = lines.join('\r\n');
+    const filename = `pacientes_separados_${ (new Date()).toISOString().slice(0,19).replace(/[:T]/g,'_') }.csv`;
+    downloadCSVFile(filename, csv);
+  });
+
+  // ---------- BORRAR TODO ----------
+  document.getElementById('clear_all').addEventListener('click', ()=>{
+    if(confirm('¿Borrar todos los pacientes guardados localmente?')){ localStorage.removeItem('nutri_patients'); renderPatients(); alert('Borrado completo.'); }
+  });
+
+  // init
+  renderAmputations();
+  renderPatients();
+
+</script>
+</body>
+</html>
